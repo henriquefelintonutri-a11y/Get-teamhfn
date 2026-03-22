@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        #calculator {
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+    <div id="calculator">
+        <h1>GET and Macros Calculator</h1>
+        <input type="number" id="calories" placeholder="Enter calories" />
+        <input type="number" id="protein" placeholder="Enter protein (g)" />
+        <input type="number" id="carbs" placeholder="Enter carbs (g)" />
+        <input type="number" id="fat" placeholder="Enter fat (g)" />
+        <button id="calculate">Calculate</button>
+        <h2 id="results"></h2>
+    </div>
+    <script>
+        document.getElementById('calculate').onclick = function() {
+            var calories = parseFloat(document.getElementById('calories').value);
+            var protein = parseFloat(document.getElementById('protein').value);
+            var carbs = parseFloat(document.getElementById('carbs').value);
+            var fat = parseFloat(document.getElementById('fat').value);
+
+            var totalMacros = protein + carbs + fat;
+            var result = 'Total Calories: ' + calories + '\n';
+            result += 'Protein: ' + protein + 'g\n';
+            result += 'Carbs: ' + carbs + 'g\n';
+            result += 'Fat: ' + fat + 'g\n';
+            result += 'Total Macros: ' + totalMacros + 'g';
+
+            document.getElementById('results').innerText = result;
+        };
+    </script>
+</body>
+</html>
