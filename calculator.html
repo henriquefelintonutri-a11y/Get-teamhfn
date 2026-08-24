@@ -34,6 +34,42 @@
         button:hover {
             background-color: #218838;
         }
+        #progress {
+            max-width: 400px;
+            margin: 20px auto auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        #progress table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        #progress th, #progress td {
+            border-bottom: 1px solid #eee;
+            padding: 6px 4px;
+            text-align: left;
+        }
+        #progress td.notes {
+            font-style: italic;
+            color: #555;
+        }
+        #progress button.remove {
+            width: auto;
+            padding: 2px 8px;
+            background-color: #dc3545;
+            font-size: 12px;
+        }
+        #progress button.remove:hover {
+            background-color: #c82333;
+        }
+        #progress-empty {
+            color: #888;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
@@ -46,6 +82,29 @@
         <button id="calculate">Calculate</button>
         <h2 id="results"></h2>
     </div>
+
+    <div id="progress">
+        <h1>Registro de Progresso</h1>
+        <input type="date" id="entry-date" />
+        <input type="number" id="entry-weight" placeholder="Peso (kg)" step="0.1" />
+        <input type="number" id="entry-waist" placeholder="Cintura (cm)" step="0.1" />
+        <input type="text" id="entry-notes" placeholder="Observações (opcional)" />
+        <button id="save-entry">Salvar registro</button>
+        <p id="progress-empty">Nenhum registro ainda.</p>
+        <table id="progress-table" style="display:none">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Peso</th>
+                    <th>Cintura</th>
+                    <th>Obs.</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="progress-body"></tbody>
+        </table>
+    </div>
+
     <script>
         document.getElementById('calculate').onclick = function() {
             var calories = parseFloat(document.getElementById('calories').value);
@@ -62,6 +121,108 @@
 
             document.getElementById('results').innerText = result;
         };
+
+        var STORAGE_KEY = 'progressEntries';
+
+        function loadEntries() {
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveEntries(entries) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        }
+
+        function renderEntries() {
+            var entries = loadEntries().slice().sort(function(a, b) {
+                return a.date < b.date ? 1 : -1;
+            });
+            var body = document.getElementById('progress-body');
+            var table = document.getElementById('progress-table');
+            var empty = document.getElementById('progress-empty');
+            body.innerHTML = '';
+
+            if (entries.length === 0) {
+                table.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+            table.style.display = 'table';
+            empty.style.display = 'none';
+
+            entries.forEach(function(entry) {
+                var row = document.createElement('tr');
+
+                var dateCell = document.createElement('td');
+                dateCell.textContent = entry.date;
+                row.appendChild(dateCell);
+
+                var weightCell = document.createElement('td');
+                weightCell.textContent = entry.weight !== '' ? entry.weight + 'kg' : '';
+                row.appendChild(weightCell);
+
+                var waistCell = document.createElement('td');
+                waistCell.textContent = entry.waist !== '' ? entry.waist + 'cm' : '';
+                row.appendChild(waistCell);
+
+                var notesCell = document.createElement('td');
+                notesCell.className = 'notes';
+                notesCell.textContent = entry.notes || '';
+                row.appendChild(notesCell);
+
+                var actionCell = document.createElement('td');
+                var removeButton = document.createElement('button');
+                removeButton.type = 'button';
+                removeButton.className = 'remove';
+                removeButton.textContent = 'x';
+                removeButton.onclick = function() {
+                    var remaining = loadEntries().filter(function(e) {
+                        return e.id !== entry.id;
+                    });
+                    saveEntries(remaining);
+                    renderEntries();
+                };
+                actionCell.appendChild(removeButton);
+                row.appendChild(actionCell);
+
+                body.appendChild(row);
+            });
+        }
+
+        document.getElementById('save-entry').onclick = function() {
+            var date = document.getElementById('entry-date').value;
+            var weight = document.getElementById('entry-weight').value;
+            var waist = document.getElementById('entry-waist').value;
+            var notes = document.getElementById('entry-notes').value;
+
+            if (!date) {
+                alert('Selecione uma data para o registro.');
+                return;
+            }
+
+            var entries = loadEntries();
+            entries.push({
+                id: Date.now(),
+                date: date,
+                weight: weight,
+                waist: waist,
+                notes: notes
+            });
+            saveEntries(entries);
+
+            document.getElementById('entry-date').value = '';
+            document.getElementById('entry-weight').value = '';
+            document.getElementById('entry-waist').value = '';
+            document.getElementById('entry-notes').value = '';
+
+            renderEntries();
+        };
+
+        renderEntries();
     </script>
 </body>
 </html>
